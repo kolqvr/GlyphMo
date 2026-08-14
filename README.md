@@ -5,7 +5,7 @@
 ## ❔ (good to know)
 It's a personal use fork i made for myself. It's merely a toy, i can't guarantee it working correctly on your device or it working at all. It was tested on my newly bought Nothing Phone (4a) pro and the apk compiled on my __fedora machine__. Everything should work but the custom music visualization, it won't work as expected due to all API's and other complication so my decision was to just leave it as is. It's made to be beside the original app because who knows how many bugs are there compared to the original app. Also there's some things removed.
 
-You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/releases/tag/APK)
+You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/releases/download/v1.1/app-debug.apk)
 
 ## Screenshots
 
