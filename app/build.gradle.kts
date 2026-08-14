@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.anand.glyphgiftoy"
+    namespace = "com.experimental.glyphgiftoy"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.anand.glyphgiftoy"
+        applicationId = "com.experimental.glyphgiftoy"
         minSdk = 34
         targetSdk = 36
         versionCode = 1
@@ -41,6 +41,9 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.viewpager2)
+    implementation(libs.recyclerview)
+    implementation(libs.fragment.ktx)
     implementation("com.google.code.gson:gson:2.14.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
