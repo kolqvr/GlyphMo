@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nothing_black"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/nothing_black"
+        app:title="MUSIC VISUALIZATION"
+        app:titleTextColor="@color/nothing_white"
+        app:titleCentered="true"
+        app:titleTextAppearance="@style/NothingTitleText"
+        app:navigationIcon="?attr/homeAsUpIndicator" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Visualization Name"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                app:hintTextColor="@color/nothing_accent"
+                app:boxStrokeColor="@color/nothing_accent"
+                android:layout_marginBottom="16dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/mappingNameInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/nothing_white" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Layer list -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="LAYERS"
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="12sp"
+                android:letterSpacing="0.15"
+                android:layout_marginBottom="8dp" />
+
+            <LinearLayout
+                android:id="@+id/layerList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addLayerBtn"
+                style="@style/NothingButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="+ Add Layer"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Currently-editing layer -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/layerEditorCard"
+                style="@style/NothingCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Layer Label (e.g. Kick Drum, Vocals)"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        app:hintTextColor="@color/nothing_accent"
+                        app:boxStrokeColor="@color/nothing_accent"
+                        android:layout_marginBottom="16dp">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/layerLabelInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/nothing_white" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Reaction Range (Hz)"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="4dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="16dp">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Min Hz"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            app:hintTextColor="@color/nothing_accent"
+                            app:boxStrokeColor="@color/nothing_accent">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/layerMinHzInput"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberDecimal"
+                                android:textColor="@color/nothing_white" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="—"
+                            android:textColor="@color/nothing_grey_4"
+                            android:paddingHorizontal="8dp" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Max Hz"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            app:hintTextColor="@color/nothing_accent"
+                            app:boxStrokeColor="@color/nothing_accent">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/layerMaxHzInput"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberDecimal"
+                                android:textColor="@color/nothing_white" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sensitivity"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="4dp" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/layerSensitivitySlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="0.1"
+                        android:valueTo="5.0"
+                        android:value="1.0"
+                        app:thumbColor="@color/nothing_accent"
+                        app:trackColorActive="@color/nothing_accent"
+                        app:trackColorInactive="@color/nothing_grey_2" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Fade Out (ms) — stays lit while the frequency is present, only fades once it stops"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="4dp" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/layerFadeSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="16"
+                        android:valueTo="1000"
+                        android:value="100"
+                        app:thumbColor="@color/nothing_accent"
+                        app:trackColorActive="@color/nothing_accent"
+                        app:trackColorInactive="@color/nothing_grey_2" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sprite"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <FrameLayout
+                        android:layout_width="220dp"
+                        android:layout_height="220dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="12dp">
+
+                        <com.experimental.glyphgiftoy.ui.PixelEditorView
+                            android:id="@+id/layerPixelEditor"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Brightness:"
+                            android:textColor="@color/nothing_grey_4"
+                            android:textSize="12sp"
+                            android:layout_gravity="center_vertical"
+                            android:layout_marginEnd="8dp" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/layerBrightnessSlider"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:valueFrom="1"
+                            android:valueTo="255"
+                            android:stepSize="1"
+                            android:value="255"
+                            app:thumbColor="@color/nothing_accent"
+                            app:trackColorActive="@color/nothing_accent"
+                            app:trackColorInactive="@color/nothing_grey_2" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/layerEraseToggleBtn"
+                            style="@style/NothingButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:text="Erase Mode" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/layerClearBtn"
+                            style="@style/NothingButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Clear" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/deleteLayerBtn"
+                        style="@style/NothingButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Delete This Layer"
+                        app:backgroundTint="@color/nothing_accent_red" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saveMappingBtn"
+                style="@style/NothingButton.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Save Visualization" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

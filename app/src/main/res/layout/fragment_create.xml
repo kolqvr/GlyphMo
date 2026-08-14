@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nothing_black"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Create your own frame-by-frame animations, drawn pixel by pixel for the Glyph Matrix."
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="14sp"
+                android:layout_marginBottom="16dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/newAnimationBtn"
+                style="@style/NothingButton.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/create_new_animation"
+                android:layout_marginBottom="24dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="YOUR ANIMATIONS"
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="12sp"
+                android:letterSpacing="0.15"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/emptyStateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No custom animations yet. Tap the button above to create your first one."
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="13sp"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="24dp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/createdAnimList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="32dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/nothing_grey_2"
+                android:layout_marginBottom="24dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Build a frequency-reactive visualization: draw a sprite per layer, pick which Hz range triggers it. Layers stack and flash/fade independently as their frequencies are heard in real time."
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="14sp"
+                android:layout_marginBottom="16dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/newMusicVizBtn"
+                style="@style/NothingButton.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="New Music Visualization"
+                android:layout_marginBottom="24dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="YOUR MUSIC VISUALIZATIONS"
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="12sp"
+                android:letterSpacing="0.15"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/emptyStateMusicVizText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No custom visualizations yet. Tap the button above to build your first one."
+                android:textColor="@color/nothing_grey_4"
+                android:textSize="13sp"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/createdMusicVizList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

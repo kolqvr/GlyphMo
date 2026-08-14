@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nothing_black"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/nothing_black"
+        app:title="CREATE"
+        app:titleTextColor="@color/nothing_white"
+        app:titleCentered="true"
+        app:titleTextAppearance="@style/NothingTitleText"
+        app:navigationIcon="?attr/homeAsUpIndicator" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Animation Name"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                app:hintTextColor="@color/nothing_accent"
+                app:boxStrokeColor="@color/nothing_accent"
+                android:layout_marginBottom="16dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/animNameInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/nothing_white" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Canvas card -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NothingCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:gravity="center_horizontal">
+
+                    <FrameLayout
+                        android:layout_width="260dp"
+                        android:layout_height="260dp"
+                        android:layout_marginBottom="12dp">
+
+                        <com.experimental.glyphgiftoy.ui.PixelEditorView
+                            android:id="@+id/pixelEditor"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/frameCounterText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Frame 1 / 1"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="13sp"
+                        android:layout_marginBottom="12dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center">
+
+                        <ImageButton
+                            android:id="@+id/prevFrameBtn"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_media_previous"
+                            app:tint="@color/nothing_white"
+                            android:contentDescription="Previous frame" />
+
+                        <ImageButton
+                            android:id="@+id/addFrameBtn"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_input_add"
+                            app:tint="@color/nothing_accent"
+                            android:contentDescription="@string/add_frame" />
+
+                        <ImageButton
+                            android:id="@+id/duplicateFrameBtn"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_menu_add"
+                            app:tint="@color/nothing_white"
+                            android:contentDescription="Duplicate frame" />
+
+                        <ImageButton
+                            android:id="@+id/deleteFrameBtn"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_menu_delete"
+                            app:tint="@color/nothing_accent_red"
+                            android:contentDescription="@string/delete_frame" />
+
+                        <ImageButton
+                            android:id="@+id/nextFrameBtn"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_media_next"
+                            app:tint="@color/nothing_white"
+                            android:contentDescription="Next frame" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Brush controls -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NothingCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Brightness"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="4dp"/>
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/brightnessSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="1"
+                        android:valueTo="255"
+                        android:stepSize="1"
+                        android:value="255"
+                        app:thumbColor="@color/nothing_accent"
+                        app:trackColorActive="@color/nothing_accent"
+                        app:trackColorInactive="@color/nothing_grey_2" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="12dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/eraseToggleBtn"
+                            style="@style/NothingButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:text="Erase Mode" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/clearFrameBtn"
+                            style="@style/NothingButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Clear Frame" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Animation settings -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NothingCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Canvas Resolution"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="4dp"/>
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/resolutionSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="8"
+                        android:valueTo="32"
+                        android:stepSize="1"
+                        android:value="13"
+                        app:thumbColor="@color/nothing_accent"
+                        app:trackColorActive="@color/nothing_accent"
+                        app:trackColorInactive="@color/nothing_grey_2" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Playback Speed (FPS)"
+                        android:textColor="@color/nothing_grey_4"
+                        android:textSize="12sp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="4dp"/>
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/fpsSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:valueFrom="1"
+                        android:valueTo="30"
+                        android:stepSize="1"
+                        android:value="12"
+                        app:thumbColor="@color/nothing_accent"
+                        app:trackColorActive="@color/nothing_accent"
+                        app:trackColorInactive="@color/nothing_grey_2" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/prerenderSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Prerender frames (faster playback)"
+                        android:textColor="@color/nothing_white"
+                        android:checked="true"
+                        app:thumbTint="@color/nothing_accent"
+                        app:trackTint="@color/nothing_grey_3" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/previewPlaySwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Preview animation (plays all frames)"
+                        android:textColor="@color/nothing_white"
+                        app:thumbTint="@color/nothing_accent"
+                        app:trackTint="@color/nothing_grey_3" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saveAnimationBtn"
+                style="@style/NothingButton.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Save Animation" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>
