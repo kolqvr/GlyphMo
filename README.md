@@ -1,9 +1,9 @@
 # Glyph Mo
 
-**Glyph Mo** is an aplication to control Glyph Matrix designed exclusively for the **Nothing Phone (4a) Pro**. It allows you to harness the full power of the 13x13 LED matrix on the back of your device through custom animations, music synchronization, and intelligent notification rules.
+**Glyph Mo** is an application to control Glyph Matrix designed exclusively for the **Nothing Phone (4a) Pro**. It allows you to harness the full power of the 13x13 LED matrix on the back of your device through custom animations, music synchronization, and intelligent notification rules.
 
 ## ❔ (good to know)
-It's a personal use fork i made for myself. It's merely a toy, i can't guarantee it working correctly on your device or it working at all. It was tested on my newly bought Nothing Phone (4a) pro and the apk compiled on my __fedora machine__. Everything should work but the custom music visualization, it won't work as expected due to all API's and other complication so my decision was to just leave it as is. It's made to be beside the original app because who knows how many bugs are there compared to the original app. Also there's some things removed.
+It's a personal use fork I made for myself. It's merely a toy, I can't guarantee it working correctly on your device or it working at all. It was tested on my newly bought Nothing Phone (4a) pro and the apk compiled on my __fedora machine__. Everything should work but the custom music visualization, it won't work as expected due to all APIs and other complication so my decision was to just leave it as is. It's made to be beside the original app because who knows how many bugs are there compared to the original app. Also there's some things removed.
 
 You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/releases/download/v1.1/app-debug.apk)
 
@@ -18,10 +18,10 @@ You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/
 
 ---
 
-## What i added compared to original project
+## What I added compared to original project
 
 ### Live Animations
-- **Animations:** Previous animations were removed for fun, and new added like snowflakes, rain and orbit. There's will also appear your custom animations at the buttom.
+- **Animations:** Previous animations were removed for fun, and new added like snowflakes, rain and orbit. There's will also appear your custom animations at the bottom.
 
 
 ### Modules
@@ -40,15 +40,15 @@ You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/
 
 ### Custom Visualizations
 - **I don't recommend using it**, but
-- **You can choose your custom music visuals** or something, also the speed __(for some reason the maximum speed for audio API was divided by two, who knows why, i surely don't).__ Slow is basically your api/2 and fast is just the maximum speed your device allows, should be the same for this specific device.
+- **You can choose your custom music visuals** or something, also the speed __(for some reason the maximum speed for audio API was divided by two, who knows why, I surely don't).__ Slow is basically your api/2 and fast is just the maximum speed your device allows, should be the same for this specific device.
 
 ### Create
 - **New animation:** here you can create your animations, figure it out yourself how to do it lol  
-- **Customizable Parameters:** You can set the specific **Duration** and **Brightness** (0-255) for each animations i think.
+- **Customizable Parameters:** You can set the specific **Duration** and **Brightness** (0-255) for each animations I think.
 - **Background Service:** Should work when the app is closed or device locked (sometimes).
-- **Don't blame me:** If something doesn't work, even if should but it doesn't you have to rewrite the code, i don't wanna. It can break with any updates maybe.
+- **Don't blame me:** If something doesn't work, even if should but it doesn't you have to rewrite the code, I don't wanna. It can break with any updates maybe.
 
-- Oh i also renamed the pkg name so you can have the original and this app at the same time for some reason. I think that's all
+- Oh I also renamed the pkg name so you can have the original and this app at the same time for some reason. I think that's all
 ---
 
 ## Hardware Requirements
@@ -60,7 +60,7 @@ You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/
 
 ## Getting Started
 1. **Install the apk:** what it said
-2. **Grant Permissions:** The app should ask for permissions itself when needed and you accept, if you regected go to app settings and grant *Notification Access* (for notifications and Glyph Rules) and *Audio Record* for Music Sync.
+2. **Grant Permissions:** The app should ask for permissions itself when needed and you accept, if you rejected go to app settings and grant *Notification Access* (for notifications and Glyph Rules) and *Audio Record* for Music Sync.
 
 ## Building (if you don't trust me or want to modify code)
 This one is for linux, if you have something else well gl ig
