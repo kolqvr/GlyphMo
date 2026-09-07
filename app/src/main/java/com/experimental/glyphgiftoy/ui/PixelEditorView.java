@@ -12,11 +12,20 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import com.experimental.glyphgiftoy.GlyphMatrixShape;
+
 /**
  * Editable pixel-art canvas for the CREATE tab, styled the same way as
- * PixelMatrixView (rounded-square silhouette clip, gapped rounded cells)
- * but supporting: a configurable grid resolution (not fixed at 13),
- * touch painting at a settable grayscale brightness, and drag-to-paint.
+ * PixelMatrixView but supporting: a configurable grid resolution (not fixed
+ * at 13), touch painting at a settable grayscale brightness, and drag-to-paint.
+ *
+ * At the native 13x13 resolution the canvas is clipped and shape-masked to
+ * match the physical Glyph Matrix (a 137-LED circle, see GlyphMatrixShape):
+ * dead corner cells are skipped rather than drawn as paintable dark cells,
+ * so what you draw at native res is exactly what will show up on the
+ * hardware. At any other (larger, finer-authoring) resolution the canvas
+ * stays a plain square, since the circular LED shape only applies once the
+ * artwork is downsampled to 13x13 for the actual matrix.
  */
 public class PixelEditorView extends View {
 
@@ -87,6 +96,7 @@ public class PixelEditorView extends View {
         }
         gridSize = newSize;
         pixels = newPixels;
+        updateClipPath();
         requestLayout();
         invalidate();
     }
@@ -98,6 +108,7 @@ public class PixelEditorView extends View {
     public void loadPixels(int[] newPixels, int size) {
         this.gridSize = size;
         this.pixels = newPixels != null ? newPixels.clone() : new int[size * size];
+        updateClipPath();
         invalidate();
     }
 
@@ -108,6 +119,8 @@ public class PixelEditorView extends View {
 
     private void setPixelAt(int gx, int gy, int brightness) {
         if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) return;
+        // At native resolution, refuse to paint cells that aren't real LEDs.
+        if (gridSize == GlyphMatrixShape.SIZE && !GlyphMatrixShape.isActive(gx, gy)) return;
         int idx = gy * gridSize + gx;
         int newVal = eraseMode ? 0 : brightness;
         if (pixels[idx] != newVal) {
@@ -120,12 +133,37 @@ public class PixelEditorView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
+        updateClipPath();
+    }
+
+    /**
+     * Rebuilds the clip silhouette (circle at native 13x13 res, rounded
+     * square otherwise). Must be called both when the view's pixel size
+     * changes (onSizeChanged) and when the logical grid resolution changes
+     * (setGridSize / loadPixels), since only one of those two things
+     * triggers onSizeChanged on its own.
+     */
+    private void updateClipPath() {
+        int w = getWidth();
+        int h = getHeight();
+        if (w == 0 || h == 0) return; // not laid out yet; onSizeChanged will call this again
+
         clipPath.reset();
         float size = Math.min(w, h);
         float left = (w - size) / 2f;
         float top = (h - size) / 2f;
-        float cornerRadius = size * 0.05f;
-        clipPath.addRoundRect(left, top, left + size, top + size, cornerRadius, cornerRadius, Path.Direction.CW);
+
+        if (gridSize == GlyphMatrixShape.SIZE) {
+            // Native resolution: clip to the real circular LED silhouette.
+            float radius = size / 2f;
+            clipPath.addCircle(w / 2f, h / 2f, radius, Path.Direction.CW);
+        } else {
+            // Any other authoring resolution: plain rounded square, since
+            // the circular shape only matters once this gets downsampled
+            // to 13x13 for the actual matrix.
+            float cornerRadius = size * 0.05f;
+            clipPath.addRoundRect(left, top, left + size, top + size, cornerRadius, cornerRadius, Path.Direction.CW);
+        }
     }
 
     @Override
@@ -147,8 +185,14 @@ public class PixelEditorView extends View {
         float actualPixelSize = cellSize - pixelGap;
         float cornerRadius = actualPixelSize * 0.2f;
 
+        boolean nativeRes = (gridSize == GlyphMatrixShape.SIZE);
+
         for (int y = 0; y < gridSize; y++) {
             for (int x = 0; x < gridSize; x++) {
+                // At native resolution, skip cells that aren't real LEDs —
+                // nothing to paint or show there.
+                if (nativeRes && !GlyphMatrixShape.isActive(x, y)) continue;
+
                 float pLeft = left + x * cellSize + pixelGap / 2f;
                 float pTop = top + y * cellSize + pixelGap / 2f;
                 pixelRect.set(pLeft, pTop, pLeft + actualPixelSize, pTop + actualPixelSize);

@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import com.experimental.glyphgiftoy.anim.RotatingFish3D;
 import com.experimental.glyphgiftoy.audio.AudioAnalyzer;
 import com.experimental.glyphgiftoy.audio.MusicVisualizationEngine;
+import com.experimental.glyphgiftoy.data.AppSettings;
 import com.experimental.glyphgiftoy.fluid.FluidRenderer;
 import com.experimental.glyphgiftoy.models.CustomAnimation;
 import com.experimental.glyphgiftoy.models.CustomAnimationFrame;
@@ -28,6 +29,16 @@ import java.util.Map;
  */
 public class AnimationGenerator {
     public static final int SIZE = 13;
+
+    // Optional; set once by GifGlyphToyService so renderPixelFrame's
+    // downsample mode (threshold vs box-filter) can follow the user's
+    // Create-tab setting. Left null-safe so tests/other callers that never
+    // set it still work (falls back to threshold, see renderPixelFrame).
+    private AppSettings mSettings;
+
+    public void setSettings(AppSettings settings) {
+        this.mSettings = settings;
+    }
 
     private final float[] smoothedHeights = new float[9];
     private static final float DECAY_FACTOR = 0.05f;
@@ -633,24 +644,109 @@ public class AnimationGenerator {
         return bmp;
     }
 
-    /** Renders a grayscale brightness-grid frame from the CREATE tab pixel editor, nearest-sampled to 13x13. */
+    /**
+     * Renders a grayscale brightness-grid frame from the CREATE tab pixel
+     * editor down to the matrix-native 13x13 grid.
+     *
+     * When the editor's resolution is exactly 13, this is a plain 1:1 copy.
+     * When it's higher (the resolution slider allows finer authoring), how
+     * to downsample is a real style choice, not just a bug fix:
+     *
+     * - Naive nearest-neighbor point-sampling (the original approach)
+     *   aliases badly on fine repeating detail — a checkerboard is the
+     *   worst case, since depending on the exact ratio between the source
+     *   and 13, the sampler can land on the same color twice in a row
+     *   (an unwanted extra lit cell) or skip a color entirely (a lost dark
+     *   cell).
+     * - Box-filtering (averaging every source cell inside each destination
+     *   cell's footprint) removes that aliasing but produces genuine
+     *   intermediate gray values at edges — soft/anti-aliased, closer to
+     *   a shrunk photo than pixel art. Under the SDK renderer this was
+     *   invisible because setImageSource's own forced bilinear filtering
+     *   was already smoothing everything; under RAW (no such filtering)
+     *   it shows up as visible blur on any high-resolution drawing.
+     * - Thresholding (majority-vote per destination cell, snapping back to
+     *   fully on/off) keeps output pixel-art-crisp, matching art that was
+     *   drawn in pure black/white — at the cost of reintroducing a milder,
+     *   more predictable form of the original aliasing on genuinely
+     *   fine/anti-aliased source art.
+     *
+     * DOWNSAMPLE_THRESHOLD is the default since custom animations are
+     * typically drawn in pure on/off; AppSettings.pixelDownsampleMode lets
+     * this be switched to DOWNSAMPLE_BOX from the Create tab if someone
+     * wants softer gradients instead.
+     */
     private void renderPixelFrame(Canvas c, CustomAnimationFrame frame) {
         int grid = frame.getGridSize();
         int[] pixels = frame.getPixels();
         if (grid <= 0 || pixels == null || pixels.length < grid * grid) return;
 
-        for (int x = 0; x < SIZE; x++) {
+        if (grid == SIZE) {
+            // Fast path: already native resolution, no resampling needed.
             for (int y = 0; y < SIZE; y++) {
-                int sx = Math.min(grid - 1, x * grid / SIZE);
-                int sy = Math.min(grid - 1, y * grid / SIZE);
-                int brightness = pixels[sy * grid + sx];
-                brightness = Math.max(0, Math.min(255, brightness));
-                if (brightness == 0) continue;
-                Paint p = new Paint();
-                p.setColor(Color.rgb(brightness, brightness, brightness));
-                c.drawRect(x, y, x + 1, y + 1, p);
+                for (int x = 0; x < SIZE; x++) {
+                    int brightness = clamp255(pixels[y * grid + x]);
+                    if (brightness == 0) continue;
+                    drawSolidCell(c, x, y, brightness);
+                }
+            }
+            return;
+        }
+
+        boolean threshold = mSettings == null
+                || mSettings.pixelDownsampleMode == AppSettings.DOWNSAMPLE_THRESHOLD;
+
+        for (int y = 0; y < SIZE; y++) {
+            double srcY0 = (double) y * grid / SIZE;
+            double srcY1 = (double) (y + 1) * grid / SIZE;
+            int sy0 = (int) Math.floor(srcY0);
+            int sy1 = Math.min(grid, (int) Math.ceil(srcY1));
+            if (sy1 <= sy0) sy1 = sy0 + 1;
+
+            for (int x = 0; x < SIZE; x++) {
+                double srcX0 = (double) x * grid / SIZE;
+                double srcX1 = (double) (x + 1) * grid / SIZE;
+                int sx0 = (int) Math.floor(srcX0);
+                int sx1 = Math.min(grid, (int) Math.ceil(srcX1));
+                if (sx1 <= sx0) sx1 = sx0 + 1;
+
+                long sum = 0;
+                int maxVal = 0;
+                int count = 0;
+                for (int sy = sy0; sy < sy1 && sy < grid; sy++) {
+                    for (int sx = sx0; sx < sx1 && sx < grid; sx++) {
+                        int v = clamp255(pixels[sy * grid + sx]);
+                        sum += v;
+                        if (v > maxVal) maxVal = v;
+                        count++;
+                    }
+                }
+                if (count == 0) continue;
+
+                int brightness;
+                if (threshold) {
+                    // Majority-vote against the average: if the footprint
+                    // is "mostly on" snap to the brightest source cell in
+                    // it (crisp), otherwise off. Keeps binary art binary.
+                    double avg = sum / (double) count;
+                    brightness = (avg >= 127.5) ? maxVal : 0;
+                } else {
+                    brightness = (int) Math.round(sum / (double) count);
+                }
+                if (brightness <= 0) continue;
+                drawSolidCell(c, x, y, brightness);
             }
         }
+    }
+
+    private static int clamp255(int v) {
+        return Math.max(0, Math.min(255, v));
+    }
+
+    private void drawSolidCell(Canvas c, int x, int y, int brightness) {
+        Paint p = new Paint();
+        p.setColor(Color.rgb(brightness, brightness, brightness));
+        c.drawRect(x, y, x + 1, y + 1, p);
     }
 
     private void renderCommandFrame(Canvas c, CustomAnimationFrame frame) {

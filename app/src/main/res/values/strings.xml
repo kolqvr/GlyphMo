@@ -2,6 +2,16 @@
     <string name="app_name">Glyph Mo</string>
     <string name="music_sync">MUSIC SYNC</string>
     <string name="music_sync_desc">Sync Glyph matrix with playing audio using Android Visualizer.</string>
+    <string name="renderer">RENDERER</string>
+    <string name="renderer_desc">Choose how frames are sent to the Glyph Matrix.</string>
+    <string name="renderer_sdk">SDK</string>
+    <string name="renderer_raw">RAW</string>
+    <string name="renderer_explainer_sdk">SDK: sends each frame as a bitmap via GlyphMatrixObject/setImageSource. Goes through the SDK\'s own scaling and grayscale conversion.</string>
+    <string name="renderer_explainer_raw">RAW: sends the 137 real LED values directly via setAppMatrixFrame, skipping the SDK\'s bitmap scaling/grayscale step entirely. This is the same method Glyph Museum uses.</string>
+    <string name="downsample_mode">DOWNSAMPLE MODE</string>
+    <string name="downsample_mode_desc">How higher-resolution custom drawings are shrunk to the matrix\'s native 13x13.</string>
+    <string name="downsample_threshold">CRISP</string>
+    <string name="downsample_box">SOFT</string>
     <string name="enable_sync">Enable Sync</string>
     <string name="glyph_timer">GLYPH TIMER</string>
     <string name="glyph_timer_desc">Visual countdown timer on the Glyph matrix.</string>

@@ -20,11 +20,10 @@ import com.experimental.glyphgiftoy.fluid.FluidMotionController;
 import com.experimental.glyphgiftoy.fluid.FluidRenderer;
 import com.experimental.glyphgiftoy.models.CustomAnimation;
 import com.experimental.glyphgiftoy.models.MusicVisualizationMapping;
-import com.nothing.ketchum.Glyph;
-import com.nothing.ketchum.GlyphException;
-import com.nothing.ketchum.GlyphMatrixFrame;
 import com.nothing.ketchum.GlyphMatrixManager;
-import com.nothing.ketchum.GlyphMatrixObject;
+import com.experimental.glyphgiftoy.render.GlyphRenderer;
+import com.experimental.glyphgiftoy.render.RawGlyphRenderer;
+import com.experimental.glyphgiftoy.render.SdkGlyphRenderer;
 
 
 public class GifGlyphToyService extends Service {
@@ -76,6 +75,17 @@ public class GifGlyphToyService extends Service {
     private Handler mHandler;
     private boolean mRunning = false;
     private final AnimationGenerator mAnimGen = new AnimationGenerator();
+
+    // Which renderer is actually in use for this service instance's
+    // lifetime. Picked once in initGlyph() from AppSettings.rendererMode
+    // (defaults to RAW — see AppSettings) and used for every frame this
+    // instance sends, regardless of which module/animation is active
+    // (built-in, custom, fluid, music-sync all funnel through the same
+    // sendFrame call in startLoop()). Switching renderers means switching
+    // this — see MainActivity's renderer toggle, which restarts the
+    // service (stop, then start) so a fresh instance picks up the new
+    // choice cleanly rather than trying to hot-swap it mid-session.
+    private GlyphRenderer mRenderer;
 
     private int mTick = 0;
     private int mCurrentAnim = 0;
@@ -146,7 +156,20 @@ public class GifGlyphToyService extends Service {
             }
         }
 
+        // Load settings, and pick the renderer, before building the
+        // notification — so the notification text can show which renderer
+        // actually got instantiated (ground truth), not just what the
+        // Modules tab toggle visually shows.
+        mSettings = AppSettings.getInstance(this);
+        mAnimGen.setSettings(mSettings);
+
+        int rendererMode = (mSettings != null) ? mSettings.rendererMode : AppSettings.RENDERER_RAW;
+        mRenderer = (rendererMode == AppSettings.RENDERER_SDK)
+                ? new SdkGlyphRenderer(getApplicationContext())
+                : new RawGlyphRenderer();
+
         startForeground(1, buildNotification());
+
         initGlyph();
 
         return START_NOT_STICKY;
@@ -353,6 +376,16 @@ public class GifGlyphToyService extends Service {
             mHandler.removeCallbacksAndMessages(null);
 
         if (mGM != null) {
+            // NOTE: deliberately NOT calling mGM.closeAppMatrix() here.
+            // Testing showed that once closeAppMatrix() is called, the
+            // app-matrix channel (used by setAppMatrixFrame) does not come
+            // back on a fresh init()/register() on the same process — only
+            // toggling Settings > Glyph Interface off/on (which restarts
+            // the whole system-side IGlyphService) recovers it. There is
+            // no separate "open app matrix" call in the SDK to pair with
+            // closeAppMatrix(), so it's a one-way door for this process's
+            // lifetime: skip it and just turn off / unInit, which is what
+            // worked reliably before RAW mode was added.
             mGM.turnOff();
             mGM.unInit();
         }
@@ -371,12 +404,15 @@ public class GifGlyphToyService extends Service {
 
         mGM = GlyphMatrixManager.getInstance(getApplicationContext());
 
+        // mRenderer is already picked in onStartCommand, before the
+        // notification is built, so its label can be shown there.
+
         mGM.init(new GlyphMatrixManager.Callback() {
 
             @Override
             public void onServiceConnected(ComponentName name) {
 
-                mGM.register(Glyph.DEVICE_23112);
+                mRenderer.register(mGM);
 
                 mRunning = true;
 
@@ -456,22 +492,13 @@ public class GifGlyphToyService extends Service {
                     frame = Bitmap.createBitmap(AnimationGenerator.SIZE, AnimationGenerator.SIZE, Bitmap.Config.ARGB_8888);
                 }
 
-                GlyphMatrixObject obj = new GlyphMatrixObject.Builder()
-                        .setImageSource(frame)
-                        .setPosition(0, 0)
-                        .setScale(scale)
-                        .setBrightness(brightness)
-                        .build();
-
-                GlyphMatrixFrame matrixFrame = new GlyphMatrixFrame.Builder()
-                        .addTop(obj)
-                        .build(getApplicationContext());
-
-                try {
-                    mGM.setMatrixFrame(matrixFrame);
-                } catch (GlyphException e) {
-                    e.printStackTrace();
-                }
+                // Every frame passes through here regardless of source
+                // (built-in, custom, fluid, music-sync) — mRenderer was
+                // picked once in initGlyph() from AppSettings.rendererMode
+                // and is used for this whole service instance's lifetime.
+                // See the GlyphRenderer implementations (render/ package)
+                // for what each one actually does.
+                mRenderer.sendFrame(mGM, frame, brightness, scale);
 
                 mTick++;
 
@@ -504,7 +531,7 @@ public class GifGlyphToyService extends Service {
 
         return new Notification.Builder(this, CHANNEL_ID)
                 .setContentTitle("Glyph Mo Active")
-                .setContentText("Controlling your Glyph Matrix")
+                .setContentText("Renderer: " + (mRenderer != null ? mRenderer.getLabel() : "?"))
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
     }

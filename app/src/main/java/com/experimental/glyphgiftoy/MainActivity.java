@@ -1,6 +1,7 @@
 package com.experimental.glyphgiftoy;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -123,6 +124,8 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
             View v = inflater.inflate(R.layout.fragment_modules, container, false);
+
+            setupRendererToggle(v);
 
             musicSyncSwitch = v.findViewById(R.id.musicSyncSwitch);
             musicAnimChipGroup = v.findViewById(R.id.musicAnimChipGroup);
@@ -272,6 +275,88 @@ public class MainActivity extends AppCompatActivity {
             refreshCustomVizList(inflater);
 
             return v;
+        }
+
+        /**
+         * Wires up the SDK/RAW renderer toggle. This only flips a value in
+         * AppSettings (a singleton), which GifGlyphToyService reads fresh
+         * on every frame — no service restart needed for it to take effect.
+         */
+        private void setupRendererToggle(View v) {
+            com.google.android.material.button.MaterialButtonToggleGroup group =
+                    v.findViewById(R.id.rendererToggleGroup);
+            View sdkButton = v.findViewById(R.id.rendererSdkButton);
+            View rawButton = v.findViewById(R.id.rendererRawButton);
+            TextView explainer = v.findViewById(R.id.rendererExplainerText);
+            if (group == null || getContext() == null) return;
+
+            AppSettings settings = AppSettings.getInstance(getContext());
+
+            Runnable updateExplainer = () -> explainer.setText(
+                    settings.rendererMode == AppSettings.RENDERER_SDK
+                            ? R.string.renderer_explainer_sdk
+                            : R.string.renderer_explainer_raw
+            );
+
+            // Reflect the saved setting without firing the listener.
+            group.check(settings.rendererMode == AppSettings.RENDERER_SDK
+                    ? sdkButton.getId() : rawButton.getId());
+            updateExplainer.run();
+
+            group.addOnButtonCheckedListener((grp, checkedId, isChecked) -> {
+                if (!isChecked) return;
+                int newMode = (checkedId == sdkButton.getId())
+                        ? AppSettings.RENDERER_SDK : AppSettings.RENDERER_RAW;
+                if (newMode == settings.rendererMode) return; // programmatic re-check, not a real switch
+                settings.rendererMode = newMode;
+                settings.save();
+                updateExplainer.run();
+                restartToyForRendererSwitch();
+            });
+
+            com.google.android.material.button.MaterialButtonToggleGroup downsampleGroup =
+                    v.findViewById(R.id.downsampleToggleGroup);
+            View thresholdButton = v.findViewById(R.id.downsampleThresholdButton);
+            View boxButton = v.findViewById(R.id.downsampleBoxButton);
+            if (downsampleGroup != null) {
+                downsampleGroup.check(settings.pixelDownsampleMode == AppSettings.DOWNSAMPLE_BOX
+                        ? boxButton.getId() : thresholdButton.getId());
+                downsampleGroup.addOnButtonCheckedListener((grp2, checkedId2, isChecked2) -> {
+                    if (!isChecked2) return;
+                    settings.pixelDownsampleMode = (checkedId2 == boxButton.getId())
+                            ? AppSettings.DOWNSAMPLE_BOX : AppSettings.DOWNSAMPLE_THRESHOLD;
+                    settings.save();
+                });
+            }
+        }
+
+        /**
+         * Fully restarts the background toy service after a renderer
+         * switch: stops it (same as the Stop button — clears the matrix
+         * and tears the service down via onDestroy, releasing/uninitializing
+         * GlyphMatrixManager), waits briefly for that teardown to actually
+         * finish (ACTION_STOP triggers stopSelf(), which is asynchronous —
+         * starting a new instance immediately risks racing the old one's
+         * onDestroy()), then starts it fresh (same as the Start button).
+         *
+         * This mirrors exactly what tapping Stop then Start does manually,
+         * automated so switching SDK/RAW doesn't require doing that by hand
+         * every time — the two renderers use different SDK send calls on
+         * the same underlying GlyphMatrixManager, so a clean restart is the
+         * reliable way to switch between them.
+         */
+        private void restartToyForRendererSwitch() {
+            if (getContext() == null) return;
+            Context appContext = getContext().getApplicationContext();
+
+            Intent stopIntent = new Intent(appContext, GifGlyphToyService.class);
+            stopIntent.setAction(GifGlyphToyService.ACTION_STOP);
+            appContext.startService(stopIntent);
+
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                Intent startIntent = new Intent(appContext, GifGlyphToyService.class);
+                appContext.startForegroundService(startIntent);
+            }, 400);
         }
 
         private void toggleMusicSync(boolean enable) {
@@ -637,9 +722,32 @@ public class MainActivity extends AppCompatActivity {
                                 }
                                 inputStream.close();
                                 String json = stringBuilder.toString();
-                                CustomAnimation anim = new Gson().fromJson(json, CustomAnimation.class);
-                                if (anim != null) {
-                                    showSaveDialog(anim);
+
+                                // Two possible shapes: this app's own
+                                // CustomAnimation export, or a Glyph Museum
+                                // design ({v, frames:[{d,p}], meta}). These
+                                // look nothing alike, so detect which one
+                                // this is before parsing rather than trying
+                                // one and silently getting garbage back.
+                                if (com.experimental.glyphgiftoy.data.GlyphMuseumImporter.looksLikeMuseumFormat(json)) {
+                                    String guessedName = guessNameFromUri(uri);
+                                    com.experimental.glyphgiftoy.data.GlyphMuseumImporter.ImportResult result =
+                                            com.experimental.glyphgiftoy.data.GlyphMuseumImporter.importJson(json, guessedName);
+                                    if (result != null && result.animation != null) {
+                                        String toast = "Imported from Glyph Museum";
+                                        if (result.author != null) toast += " · by " + result.author;
+                                        Toast.makeText(getContext(), toast, Toast.LENGTH_SHORT).show();
+                                        showSaveDialog(result.animation);
+                                    } else {
+                                        Toast.makeText(getContext(), "Couldn't read that Glyph Museum file", Toast.LENGTH_SHORT).show();
+                                    }
+                                } else {
+                                    CustomAnimation anim = new Gson().fromJson(json, CustomAnimation.class);
+                                    if (anim != null) {
+                                        showSaveDialog(anim);
+                                    } else {
+                                        Toast.makeText(getContext(), "Unrecognized file format", Toast.LENGTH_SHORT).show();
+                                    }
                                 }
                             } catch (Exception e) {
                                 Toast.makeText(getContext(), "Error reading file", Toast.LENGTH_SHORT).show();
@@ -647,6 +755,20 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
             );
+        }
+
+        /** Best-effort display name derived from the picked file's URI, used as the default when importing. */
+        private String guessNameFromUri(android.net.Uri uri) {
+            String name = "Imported Animation";
+            try {
+                String path = uri.getLastPathSegment();
+                if (path != null) {
+                    String fileName = path.contains("/") ? path.substring(path.lastIndexOf('/') + 1) : path;
+                    fileName = fileName.replaceAll("(?i)\\.json$", "").replace('_', ' ').trim();
+                    if (!fileName.isEmpty()) name = fileName;
+                }
+            } catch (Exception ignored) {}
+            return name;
         }
 
         @Nullable

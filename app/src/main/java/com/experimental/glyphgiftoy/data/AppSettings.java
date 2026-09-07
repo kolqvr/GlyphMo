@@ -43,6 +43,36 @@ public class AppSettings {
     public int editorDefaultFps = 12;
     public boolean editorPrerenderDefault = true;
 
+    // ---- Renderer ----
+    /**
+     * Which path GifGlyphToyService uses to send frames to the hardware.
+     * RENDERER_SDK: GlyphMatrixObject.Builder().setImageSource(bitmap) —
+     *   goes through the SDK's own GlyphMatrixUtils.convertToGlyphMatrix,
+     *   which rescales through a filtered (bilinear) Matrix transform and
+     *   a luma-weighted grayscale+alpha conversion.
+     * RENDERER_RAW: GlyphMatrixManager.setAppMatrixFrame(int[137]) — the
+     *   137 real LED brightness values sent directly, the same approach
+     *   Glyph Museum's own app uses internally, skipping the SDK's bitmap
+     *   scaling/grayscale step entirely.
+     */
+    public static final int RENDERER_SDK = 0;
+    public static final int RENDERER_RAW = 1;
+    public int rendererMode = RENDERER_RAW;
+
+    // ---- Custom animation downsampling (only matters above native 13x13) ----
+    /**
+     * THRESHOLD (default): majority-vote per destination cell, snapping
+     *   back to fully on/off — keeps pixel art crisp, matches art drawn in
+     *   pure black/white. Best paired with RENDERER_RAW, which has no
+     *   filtering of its own to soften edges.
+     * BOX: plain averaging — softer, produces real intermediate gray
+     *   values at edges. Was the only behavior before this setting existed;
+     *   kept as an option for anyone who wants that softer look on purpose.
+     */
+    public static final int DOWNSAMPLE_THRESHOLD = 0;
+    public static final int DOWNSAMPLE_BOX = 1;
+    public int pixelDownsampleMode = DOWNSAMPLE_THRESHOLD;
+
     private transient Context appContext;
     private transient Gson gson;
 
