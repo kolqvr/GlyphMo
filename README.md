@@ -64,10 +64,16 @@ You can Download compiled APK from [Releases](https://github.com/kolqvr/GlyphMo/
 
 ## Building (if you don't trust me or want to modify code)
 This one is for linux, if you have something else well gl ig
-1. I think it was uuh check if the android sdk and other stuff are defined.
-2. Go to the directory which has `gradlew` file 
-3. Then chmod it like this: `chmod +x gradlew`
-4. Start compiling with `./gradlew assemblyDebug --no-daemon` (debug app) 
+1. I think it was uuh check if the android sdk and other stuff are defined. find sdk here (linux) https://developer.android.com/studio#command-line-tools-only
+   ```bash
+   export PATH=$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
+   export ANDROID_HOME=$ANDROID_SDK_ROOT
+   export ANDROID_SDK_ROOT=/{your env working folder}
+   ```
+3. install all required things and accept licences. `sdkmanager "platform-tools"`... and etc. `yes | sdkmanager --licenses`
+4. Go to the directory which has `gradlew` file 
+5. Then chmod it like this: `chmod +x gradlew`
+6. Start compiling with `./gradlew clean assembleDebug --no-daemon` (debug app) 
 
 ---
 
